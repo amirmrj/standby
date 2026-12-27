@@ -1,0 +1,36 @@
+// Standby on Cloudflare Workers. Run it locally with `npm run preview:worker` (Live AI) or `npm run preview:offline`.
+// Live AI in local dev uses Cloudflare's remote AI binding (needs `npx wrangler login` on a Free account)
+// and consumes that account's free Workers AI allocation.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "standby",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "single-page-application"
+  },
+  "ai": { "binding": "AI", "remote": true },
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "vars": {
+    "STANDBY_MODEL": "@cf/ibm-granite/granite-4.0-h-micro",
+    "STANDBY_MAX_TOKENS": "320",
+    "STANDBY_DAILY_CAP": "250",
+    "STANDBY_PER_VISITOR_10MIN": "12"
+  },
+  "observability": { "enabled": false },
+  // `wrangler dev --env offline`: same Worker and assets without the AI binding, to test the
+  // missing-credentials path.
+  "env": {
+    "offline": {
+      "ratelimits": [
+        { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } }
+      ],
+      "vars": { "STANDBY_DAILY_CAP": "250", "STANDBY_PER_VISITOR_10MIN": "12" }
+    }
+  }
+}

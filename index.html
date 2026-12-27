@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standby · private preview</title>
+<meta name="description" content="Standby, an AI rebooking agent in a fictional airline simulation. No real flights, bookings or payments.">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 43 27" aria-hidden="true"><path d="M0 0H43L38 7H5ZM0 10H36L31 17H5ZM0 20H29L24 27H5Z" fill="currentColor" stroke="none"/></svg>Standby</div>
+ <div class="tools">
+  <button id="ask-open" aria-expanded="false" aria-controls="agent"><i data-i="spark"></i><span>Ask Standby</span></button>
+  <button id="edit"><i data-i="edit"></i><span>Edit trip</span></button>
+  <button id="backup" title="Reservation details"><i data-i="shield"></i><span>Backup held</span></button>
+  <span class="sim" id="mode-label">Simulation</span>
+  <button id="mute" aria-label="Mute sound" title="Mute sound" aria-pressed="false" disabled><i data-i="sound"></i><i data-i="quiet"></i></button>
+  <button id="info" aria-label="About this preview" title="About this preview"><i data-i="info"></i></button>
+ </div>
+</header>
+<main>
+<section class="map">
+  <div id="world"><canvas id="earth" aria-hidden="true"></canvas><canvas id="routes" tabindex="0" aria-label="Flight path. Drag or use arrow keys to rotate."></canvas></div>
+  <div class="heading">
+    <h1 class="route"><span id="fromTitle">Tokyo</span><i data-i="arrow" class="route-arrow"></i><span class="route-dest"><span id="toTitle">London</span><button type="button" id="route-edit" class="route-edit" aria-label="Edit trip" title="Edit trip"><span class="pen" data-svg="pencil"></span></button></span></h1>
+    <p><button id="original" aria-pressed="false" title="Show cancelled connection on globe"><span class="dashes"></span><span id="original-text">Istanbul connection cancelled</span></button><span class="sep"></span><span id="party"></span></p>
+  </div>
+  <div class="zoom"><button data-zoom="1" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button data-zoom="-1" aria-label="Zoom out" title="Zoom out"><i data-i="minus"></i></button><button data-zoom="0" aria-label="Recenter globe" title="Recenter globe"><i data-i="focus"></i></button></div>
+  <section class="options" aria-label="Compare routes">
+    <div class="summary"><h2>Route options</h2><p><span>Arrive by <b id="deadline"></b></span><span class="sep"></span><span id="limit"></span></p></div>
+    <div class="rows"></div>
+  </section>
+</section>
+<aside>
+ <div class="topline"><span id="passTitle">Proposed change</span><button id="print" aria-label="Reprint pass" title="Reprint pass"><i data-i="print"></i><span>Reprint</span></button></div>
+ <div class="stage"><canvas id="render" width="1500" height="1371" role="img" aria-describedby="ticket-desc" aria-label="Standby simulated boarding pass"></canvas></div>
+ <p id="ticket-desc" class="vh"></p>
+ <div class="pax" id="pax" role="group" aria-label="Travellers shown on the pass" hidden></div>
+ <div class="decision">
+  <div class="price"><div><h2 id="direction">Backup held</h2><p id="subtitle"></p></div><div><h2 id="cost">€0</h2><p id="costDetail"></p></div></div>
+  <button id="details">Flight details <i data-i="right"></i></button>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="buttons"><button id="go" disabled>Ask Standby</button><button id="back" hidden></button></div>
+  <div class="playback"><input type="range" id="track" aria-label="Scrub animation" min="0" max="310" value="0" disabled><span id="time"></span></div>
+ </div>
+</aside>
+</main>
+
+<section id="agent" class="drawer" role="dialog" aria-modal="false" aria-labelledby="agent-title" hidden>
+ <div class="drawer-head"><h2 id="agent-title">Ask Standby</h2><button id="agent-close" aria-label="Close" title="Close"><i data-i="x"></i></button></div>
+ <div class="drawer-body">
+  <section class="trip-card" aria-labelledby="trip-card-title">
+   <div class="sub"><h3 id="trip-card-title">Active trip</h3><button type="button" class="link" id="trip-card-edit">Edit trip</button></div>
+   <p id="trip-card"></p>
+  </section>
+  <section class="rec" id="rec-box" aria-labelledby="rec-title">
+   <h3 id="rec-title">Recommendation</h3>
+   <p id="rec-text"></p>
+   <button type="button" class="link" id="rec-show" hidden>Show this route</button>
+  </section>
+  <div class="modes" id="modes" role="radiogroup" aria-label="How Standby plans">
+   <button role="radio" data-mode="guided" aria-checked="true">Guided demo · no AI</button>
+   <button role="radio" data-mode="live" aria-checked="false">Live AI</button>
+  </div>
+  <p class="fine" id="mode-status"></p>
+  <form id="ask" class="composer">
+   <label for="request">What matters to you?</label>
+   <textarea id="request" rows="3" maxlength="400" placeholder="For example: we could land a bit later if we stay together."></textarea>
+   <div class="composer-row"><button type="button" id="example" class="link">Use an example</button><span id="count" class="fine">0/400</span></div>
+   <button type="submit" id="ask-btn" class="primary">Ask Standby</button>
+   <p class="fine" id="privacy" hidden>Live requests are sent to Cloudflare Workers AI. Leave out names, booking codes and other personal details.</p>
+  </form>
+  <div id="agent-callout"></div>
+  <details class="more activity" id="activity">
+   <summary><span>Activity</span><span id="trail-count" class="fine"></span></summary>
+   <ol id="trail-list"></ol>
+  </details>
+  <details class="more history" id="history">
+   <summary><span>History</span><span id="scrub-label" class="fine"></span></summary>
+   <input type="range" id="scrub" min="0" max="0" value="0" aria-label="History step">
+   <div class="composer-row"><button type="button" id="latest" class="link" hidden>Back to latest</button><button type="button" id="replay" class="link">Replay history</button><button type="button" id="reset" class="link">Start over</button></div>
+   <p class="fine">Replaying or scrubbing shows recorded steps. It never calls the AI or books again. Change a limit at an earlier step to start a branch.</p>
+   <div id="branches"></div>
+  </details>
+  <details class="more"><summary>Every route Standby checked</summary><ul id="board"></ul></details>
+  <details class="more" id="tests" hidden><summary>Test controls</summary>
+   <div class="tests"><button type="button" id="test-expire">Expire the open quote</button><button type="button" id="test-stale">Deliver a late response</button><button type="button" id="test-quota">Fail the next live request</button></div>
+  </details>
+ </div>
+</section>
+
+<dialog id="pop" aria-labelledby="modalTitle"><div class="dlg-head"><h2 id="modalTitle"></h2><button id="close" aria-label="Close" title="Close"><i data-i="x"></i></button></div><div id="inside" class="dlg-body"></div><div id="dlg-foot" class="dlg-foot" hidden></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
