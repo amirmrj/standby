@@ -1,4 +1,4 @@
-// Standby preview Worker: serves the static build and one same-origin endpoint, POST /api/agent.
+// Standby Worker: serves the static build and one same-origin endpoint, POST /api/agent.
 // Workers AI binding only. No third-party keys, no database, no paid fallback.
 import { runAgent, LIMITS } from '../shared/harness.js';
 import { parseModelOutput, flattenHistory } from '../shared/modelio.js';

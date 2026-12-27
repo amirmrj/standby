@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 // Deterministic 60 fps clock. The fake player uses the same playTo algorithm as rive-player.js
-// (and player.html) and the real ticketAudio.mjs, so frame timing and audio lead-in are exercised.
+// and the real ticketAudio.mjs, so frame timing and audio lead-in are exercised.
 let now = 0;
 const frames = [];
 globalThis.performance = { now: () => now };

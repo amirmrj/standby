@@ -1,6 +1,6 @@
-// Plays the approved Standby.riv exactly as player.html does: @rive-app/canvas-advanced 2.45.0,
+// Plays Standby.riv with @rive-app/canvas-advanced 2.45.0:
 // the Standby artboard (1000 x 914), one LinearAnimationInstance for "Departure" at 60 fps,
-// the same draw order, and ticketAudio.mjs for sound. The Proof state machine is never played.
+// and ticketAudio.mjs for sound. The Proof state machine is never played.
 // Nothing here decides anything: the host chooses the target frame from Standby's own state.
 import Rive from '@rive-app/canvas-advanced';
 import wasmUrl from '@rive-app/canvas-advanced/rive.wasm?url';
@@ -33,7 +33,7 @@ export async function createTicketPlayer(canvas, { reducedMotion = false, onPain
   const [wasm, riv, wav] = await Promise.all([bytes(wasmUrl), globalThis.__standbyRiv ?? bytes(rivUrl), bytes(wavUrl)]);
   const sound = createTicketAudio(wav);
   const rive = await Rive({ wasmBinary: new Uint8Array(wasm), locateFile: () => wasmUrl });
-  // Capture the departure image asset, as the approved loader does. Returning false keeps the
+  // Capture the departure image asset, before it loads. Returning false keeps the
   // image embedded in Standby.riv until a different departure airport needs another scene.
   let backdrop = null;
   const loader = new rive.CustomFileAssetLoader({ loadContents(asset) { if (asset.isImage && asset.name === 'tokyo') backdrop = asset; return false; } });
@@ -53,7 +53,7 @@ export async function createTicketPlayer(canvas, { reducedMotion = false, onPain
   const setText = bindTicketText(art);
   let frame = 0, playing = 0, token = 0, reduce = reducedMotion, disposed = false;
 
-  // Same order as player.html. No sound is started from here.
+  // Draw one frame. No sound is started from here.
   function paint(t) {
     if (disposed) return;
     frame = Math.min(LAST_FRAME, Math.max(0, t));

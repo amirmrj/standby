@@ -1,4 +1,4 @@
-// Standby in the Night Flight design. The interface only reads state and calls actions:
+// Standby interface. It only reads state and calls actions:
 // the engine, harness, guided planner, timeline and atomic booking checks own every decision.
 import './styles.css';
 import nightUrl from './assets/night.jpg?url';
@@ -38,7 +38,7 @@ function exampleFor(w, c) {
   return `We can arrive by ${when} now, but keep us together and avoid ${city(hub)}.`;
 }
 
-// ---- icons (from the approved design) ------------------------------------------------
+// ---- icons ------------------------------------------------
 const SHAPES = {
   edit: 'M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   sound: 'M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',

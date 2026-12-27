@@ -1,4 +1,4 @@
-// Playback contract between Standby's state and the approved Departure timeline.
+// Playback contract between Standby's state and the Departure timeline in Standby.riv.
 //   offer on paper      -> print 0 -> 112 at 1x and hold at 112
 //   different offer     -> retract the old paper to 0 at 1.8x, then bind and print the new one
 //   none (decline, withdrawal, seat loss, expiry, invalidation) -> retract to 0 at 1.8x
